@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>耳コピ道場</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Dots&family=Noto+Sans+JP:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a40;
+    --accent: #ff6b35;
+    --accent2: #ffd700;
+    --green: #39ff14;
+    --red: #ff3366;
+    --text: #e8e8f0;
+    --muted: #6666aa;
+    --wood: #8B5E3C;
+    --wood-light: #a0724f;
+    --nut: #f0e6d0;
+    --string1: #c8c8b8;
+    --string-shadow: rgba(255,255,255,0.15);
+    --inlay: rgba(255,255,255,0.12);
+    --fret: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(255,107,53,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(57,255,20,0.04) 0%, transparent 50%);
+  }
+
+  h1 {
+    font-family: 'Zen Dots', cursive;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    letter-spacing: 0.05em;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header {
+    padding: 20px 24px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .score-box {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .score-item {
+    text-align: center;
+  }
+
+  .score-item span {
+    display: block;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .score-item strong {
+    font-family: 'Zen Dots', cursive;
+    font-size: 1.4rem;
+    color: var(--accent2);
+  }
+
+  /* === PHASE PANELS === */
+  .phase {
+    display: none;
+    padding: 16px 20px;
+  }
+  .phase.active { display: block; }
+
+  /* === SELECT PHASE === */
+  .phase-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .select-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .select-group label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+
+  .select-group select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .select-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #e05520);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-family: 'Zen Dots', cursive;
+    font-size: 0.95rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(255,107,53,0.45);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+  /* === INFO STRIP === */
+  .info-strip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .note-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    text-align: center;
+  }
+
+  .note-badge .label {
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .note-badge .note-name {
+    font-family: 'Zen Dots', cursive;
+    font-size: 1.1rem;
+    color: var(--accent2);
+  }
+
+  .arrow-sep {
+    font-size: 1.4rem;
+    color: var(--muted);
+  }
+
+  .question-badge .note-name {
+    color: var(--accent);
+    font-size: 1.3rem;
+  }
+
+  .replay-btn {
+    margin-left: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: border-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .replay-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* === FRETBOARD === */
+  .fretboard-wrapper {
+    position: relative;
+    margin-bottom: 14px;
+  }
+
+  .fretboard-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .fretboard {
+    position: relative;
+    /* 木目背景 */
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 18px,
+        rgba(0,0,0,0.06) 18px,
+        rgba(0,0,0,0.06) 19px
+      ),
+      linear-gradient(180deg, #7a4f2e 0%, #8b5e3c 30%, #9a6840 60%, #8b5e3c 100%);
+    border-radius: 8px;
+    user-select: none;
+    --fret-count: 15;
+    --string-count: 6;
+    --row-h: 38px;
+    --col-w: 60px;
+    --nut-w: 24px;
+    width: calc(var(--nut-w) + var(--col-w) * var(--fret-count) + 20px);
+    height: calc(var(--row-h) * var(--string-count) + 20px);
+    min-width: 300px;
+  }
+
+  /* Nut */
+  .nut-bar {
+    position: absolute;
+    left: calc(var(--nut-w) - 4px);
+    top: 8px;
+    bottom: 8px;
+    width: 6px;
+    background: linear-gradient(180deg, #f5ead0, #e0d0a8);
+    border-radius: 2px;
+    box-shadow: 2px 0 6px rgba(0,0,0,0.4);
+    z-index: 3;
+  }
+
+  /* Fret lines */
+  .fret-line {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, #aaa, #777, #aaa);
+    z-index: 2;
+    box-shadow: 1px 0 3px rgba(0,0,0,0.3);
+    pointer-events: none;
+  }
+
+  /* Inlay dots */
+  .inlay {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 50%;
+    z-index: 1;
+    pointer-events: none;
+    box-shadow: 0 0 8px rgba(255,255,255,0.1);
+  }
+
+  /* Strings */
+  .string-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: 1px;
+  }
+
+  /* Hit zones (clickable) */
+  .hit-zone {
+    position: absolute;
+    z-index: 5;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background 0.1s;
+  }
+  .hit-zone:hover .hit-dot {
+    transform: scale(1.2);
+    opacity: 0.5;
+  }
+
+  .hit-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: transform 0.15s, background 0.15s, opacity 0.15s;
+    opacity: 0.3;
+  }
+
+  /* Reference note marker */
+  .marker-ref {
+    background: var(--accent2) !important;
+    border-color: var(--accent2) !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 14px rgba(255,215,0,0.6) !important;
+  }
+  .marker-ref::after {
+    content: '基';
+    position: absolute;
+    font-size: 9px;
+    color: #000;
+    font-weight: bold;
+  }
+
+  /* Correct answer marker */
+  .marker-correct {
+    background: var(--green) !important;
+    border-color: var(--green) !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 16px rgba(57,255,20,0.7) !important;
+    animation: pulse-correct 0.4s ease;
+  }
+
+  /* Wrong answer marker */
+  .marker-wrong {
+    background: var(--red) !important;
+    border-color: var(--red) !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 14px rgba(255,51,102,0.6) !important;
+    animation: shake 0.3s ease;
+  }
+
+  /* Show answer marker */
+  .marker-answer {
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 14px rgba(255,107,53,0.7) !important;
+  }
+
+  /* Queued answer marker */
+  .marker-queued {
+    background: rgba(180,140,255,0.7) !important;
+    border-color: rgba(200,160,255,0.9) !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 12px rgba(180,140,255,0.5) !important;
+    color: #fff !important;
+    font-size: 10px !important;
+    font-family: 'Zen Dots', cursive !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Scale highlight marker (dim glow for scale-highlight mode) */
+  .marker-scale {
+    background: rgba(100,180,255,0.22) !important;
+    border-color: rgba(100,180,255,0.6) !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 9px rgba(100,180,255,0.4) !important;
+  }
+  .hit-zone:hover .marker-scale {
+    background: rgba(100,180,255,0.40) !important;
+    transform: scale(1.15);
+  }
+
+  /* Scale toggle button */
+  .scale-toggle {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .scale-toggle.active {
+    border-color: rgba(100,180,255,0.7);
+    color: rgba(140,210,255,1);
+    background: rgba(100,180,255,0.1);
+    box-shadow: 0 0 8px rgba(100,180,255,0.2);
+  }
+
+  /* Answer queue badge */
+  .queue-badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: 'Zen Dots', cursive;
+    font-size: 0.78rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+  .queue-badge .q-num {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    width: 16px; height: 16px;
+    font-size: 9px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .queue-badge .q-remove {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 10px;
+    margin-left: 2px;
+    transition: color 0.15s;
+  }
+  .queue-badge .q-remove:hover { color: var(--red); }
+  .queue-empty-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* Selected fret marker (before confirming) */
+  .marker-selected {
+    background: rgba(255,255,255,0.85) !important;
+    border-color: #fff !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 18px rgba(255,255,255,0.7) !important;
+    transform: scale(1.15);
+  }
+
+  /* 決定ボタン */
+  .btn-decide {
+    background: linear-gradient(135deg, #39ff14, #22cc00);
+    color: #000;
+    border: none;
+    padding: 11px 32px;
+    border-radius: 8px;
+    font-family: 'Zen Dots', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    box-shadow: 0 4px 20px rgba(57,255,20,0.4);
+  }
+  .btn-decide:disabled {
+    opacity: 0.3;
+    cursor: default;
+    box-shadow: none;
+  }
+  .btn-decide:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 28px rgba(57,255,20,0.6);
+  }
+  .btn-decide:not(:disabled):active { transform: translateY(0); }
+
+  /* 選択中音名表示 */
+  .selected-note-display {
+    font-family: 'Zen Dots', cursive;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.6);
+    min-width: 80px;
+    text-align: center;
+  }
+  .selected-note-display.has-note {
+    color: #fff;
+  }
+
+  /* ── Celebration overlay ── */
+  #celebration {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+  .celeb-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-family: 'Zen Dots', cursive;
+    font-size: clamp(2rem, 8vw, 5rem);
+    white-space: nowrap;
+    background: linear-gradient(135deg, #ffd700, #ff6b35, #39ff14);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,0.8));
+    animation: celeb-pop 1.2s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+    z-index: 10000;
+  }
+  @keyframes celeb-pop {
+    0%   { transform: translate(-50%,-50%) scale(0) rotate(-8deg); opacity:0; }
+    40%  { transform: translate(-50%,-50%) scale(1.15) rotate(3deg); opacity:1; }
+    65%  { transform: translate(-50%,-50%) scale(0.95) rotate(-1deg); opacity:1; }
+    80%  { transform: translate(-50%,-50%) scale(1.05) rotate(0deg); opacity:1; }
+    100% { transform: translate(-50%,-50%) scale(1) rotate(0deg); opacity:0; }
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall {
+    0%   { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+    80%  { opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg) scale(0.3); opacity: 0; }
+  }
+
+  @keyframes pulse-correct {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* Fret number labels */
+  .fret-num {
+    position: absolute;
+    bottom: 2px;
+    font-size: 9px;
+    color: rgba(255,255,255,0.25);
+    z-index: 2;
+    pointer-events: none;
+    width: var(--col-w);
+    text-align: center;
+  }
+
+  /* String labels (left side) */
+  .string-label {
+    position: absolute;
+    left: 0;
+    width: calc(var(--nut-w) - 4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Zen Dots', cursive;
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* === FEEDBACK === */
+  .feedback-bar {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .feedback-msg {
+    font-family: 'Zen Dots', cursive;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    transition: all 0.3s;
+  }
+  .feedback-msg.correct { color: var(--green); }
+  .feedback-msg.wrong { color: var(--red); }
+  .feedback-msg.empty { color: transparent; }
+
+  /* === STREAK === */
+  .streak-bar {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .streak-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .streak-dot.hit {
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+  }
+  .streak-dot.miss {
+    background: var(--red);
+  }
+
+  /* === RESULT === */
+  #phase-result {
+    text-align: center;
+    padding: 30px 20px;
+  }
+  #phase-result h2 {
+    font-family: 'Zen Dots', cursive;
+    font-size: 1.8rem;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+  .result-score {
+    font-family: 'Zen Dots', cursive;
+    font-size: 3.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 16px 0;
+  }
+  .result-details {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+
+  /* Settings range */
+  .settings-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .settings-row input[type=range] {
+    accent-color: var(--accent);
+    flex: 1;
+  }
+  .settings-row span { min-width: 30px; color: var(--text); }
+
+  .interval-hint {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .select-grid { grid-template-columns: 1fr; }
+    .info-strip { flex-direction: column; align-items: flex-start; }
+    .replay-btn { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>耳コピ道場</h1>
+  <div class="score-box">
+    <div class="score-item"><span>正解</span><strong id="hdr-correct">0</strong></div>
+    <div class="score-item"><span>問題数</span><strong id="hdr-total">0</strong></div>
+    <div class="score-item"><span>連続</span><strong id="hdr-streak">0</strong></div>
+  </div>
+</div>
+
+<!-- PHASE: SELECT -->
+<div id="phase-select" class="phase active">
+  <p class="phase-label">基準音を選択</p>
+
+  <div class="select-grid">
+    <div class="select-group">
+      <label>弦</label>
+      <select id="ref-string">
+        <option value="0">1弦 (高E)</option>
+        <option value="1">2弦 (B)</option>
+        <option value="2">3弦 (G)</option>
+        <option value="3">4弦 (D)</option>
+        <option value="4" selected>5弦 (A)</option>
+        <option value="5">6弦 (低E)</option>
+      </select>
+    </div>
+    <div class="select-group">
+      <label>フレット</label>
+      <select id="ref-fret">
+        <!-- 0〜12 -->
+      </select>
+    </div>
+  </div>
+
+  <div class="select-group" style="margin-bottom:12px;">
+    <label style="display:block; font-size:0.72rem; color:var(--muted); margin-bottom:6px; letter-spacing:0.08em;">スケール</label>
+    <select id="scale-select" style="width:100%; background:var(--card); border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:6px; font-family:'Noto Sans JP',sans-serif; font-size:0.9rem; outline:none; cursor:pointer;">
+      <option value="chromatic">クロマチック（全12音）</option>
+      <option value="major" selected>メジャースケール</option>
+      <option value="minor">マイナースケール（ナチュラル）</option>
+      <option value="pentatonic">メジャーペンタトニック</option>
+      <option value="minorPentatonic">マイナーペンタトニック</option>
+      <option value="blues">ブルーススケール</option>
+      <option value="harmonicMinor">ハーモニックマイナー</option>
+      <option value="dorian">ドリアン</option>
+      <option value="mixolydian">ミクソリディアン</option>
+    </select>
+    <div id="scale-intervals-preview" style="margin-top:6px; font-size:0.7rem; color:var(--muted); letter-spacing:0.04em;"></div>
+  </div>
+
+  <div class="settings-row">
+    <label>問題数</label>
+    <input type="range" id="q-count" min="5" max="20" value="10" step="5">
+    <span id="q-count-val">10</span>
+  </div>
+
+  <div class="settings-row">
+    <label>出題音数 n</label>
+    <input type="range" id="note-count" min="1" max="5" value="1" step="1">
+    <span id="note-count-val">1音</span>
+  </div>
+
+  <p style="font-size:0.75rem; color:var(--muted); margin-bottom:14px;">
+    ※ 基準音を鳴らした後、出題音を聴いてフレットボードをクリック
+  </p>
+
+  <button class="btn-primary" onclick="startGame()">▶ スタート</button>
+</div>
+
+<!-- PHASE: GAME -->
+<div id="phase-game" class="phase">
+  <div class="info-strip">
+    <div class="note-badge">
+      <span class="label">基準音</span>
+      <div class="note-name" id="ref-note-name">-</div>
+    </div>
+    <div class="arrow-sep">→</div>
+    <div class="note-badge question-badge">
+      <span class="label">出題音</span>
+      <div class="note-name" id="q-note-name">?</div>
+    </div>
+    <div style="flex:1"></div>
+    <button class="replay-btn" onclick="playQuestion()">🔈 もう一度</button>
+    <button class="scale-toggle" id="scale-highlight-btn" onclick="toggleScaleHighlight()">💡 スケール表示</button>
+  </div>
+
+  <div class="info-strip" style="padding:8px 14px; gap:8px;">
+    <span style="font-size:0.75rem; color:var(--muted);">問題</span>
+    <span style="font-family:'Zen Dots'; font-size:0.95rem;" id="q-progress">1/10</span>
+    <div style="flex:1; height:4px; background:var(--border); border-radius:2px; overflow:hidden;">
+      <div id="progress-bar" style="height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); width:0%; transition:width 0.3s; border-radius:2px;"></div>
+    </div>
+  </div>
+
+  <div class="streak-bar" id="streak-bar"></div>
+
+  <div class="fretboard-wrapper">
+    <div class="fretboard-scroll">
+      <div class="fretboard" id="fretboard"></div>
+    </div>
+  </div>
+
+  <!-- 回答キュー表示 -->
+  <div id="answer-queue-bar" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; min-height:36px; margin-bottom:6px; padding:0 2px;"></div>
+
+  <div class="feedback-bar">
+    <div class="feedback-msg empty" id="feedback-msg">-</div>
+    <div id="interval-display"></div>
+  </div>
+
+  <div class="actions-row" style="flex-wrap:wrap; gap:8px;">
+    <div class="selected-note-display" id="selected-note-display">未選択</div>
+    <button class="btn-decide" id="decide-btn" onclick="enqueueAnswer()" disabled>決定</button>
+    <button class="btn-decide" id="submit-btn" onclick="submitAnswers()" disabled style="background:linear-gradient(135deg,#ffd700,#ff6b35); box-shadow:0 4px 20px rgba(255,215,0,0.35); display:none;">回答する</button>
+    <button class="btn-ghost" onclick="skipQuestion()">スキップ</button>
+    <button class="btn-ghost" id="next-btn" style="display:none" onclick="nextQuestion()">次の問題 →</button>
+    <button class="btn-ghost" onclick="backToMenu()" style="margin-left:auto;">メニューへ</button>
+  </div>
+</div>
+
+<!-- PHASE: RESULT -->
+<div id="phase-result" class="phase">
+  <h2>結果発表</h2>
+  <div class="result-score" id="result-score">0/10</div>
+  <div class="result-details" id="result-details"></div>
+  <button class="btn-primary" onclick="backToMenu()">もう一度</button>
+</div>
+
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const INTERVAL_NAMES = ['ユニゾン','短2度','長2度','短3度','長3度','完全4度','三全音','完全5度','短6度','長6度','短7度','長7度','オクターブ'];
+
+// スケール定義（ルートからの半音数）
+const SCALES = {
+  chromatic:      { name: 'クロマチック',             intervals: [0,1,2,3,4,5,6,7,8,9,10,11,12] },
+  major:          { name: 'メジャー',                 intervals: [0,2,4,5,7,9,11,12] },
+  minor:          { name: 'マイナー（ナチュラル）',    intervals: [0,2,3,5,7,8,10,12] },
+  pentatonic:     { name: 'メジャーペンタ',            intervals: [0,2,4,7,9,12] },
+  minorPentatonic:{ name: 'マイナーペンタ',            intervals: [0,3,5,7,10,12] },
+  blues:          { name: 'ブルース',                  intervals: [0,3,5,6,7,10,12] },
+  harmonicMinor:  { name: 'ハーモニックマイナー',      intervals: [0,2,3,5,7,8,11,12] },
+  dorian:         { name: 'ドリアン',                  intervals: [0,2,3,5,7,9,10,12] },
+  mixolydian:     { name: 'ミクソリディアン',          intervals: [0,2,4,5,7,9,10,12] },
+};
+
+// Standard tuning: open string MIDI note (string index 0=1弦高E)
+const OPEN_MIDI = [64, 59, 55, 50, 45, 40]; // E4,B3,G3,D3,A2,E2
+const STRING_LABELS = ['1E','2B','3G','4D','5A','6E'];
+
+const FRET_COUNT = 15;
+const COL_W = 60;
+const NUT_W = 24;
+const ROW_H = 38;
+const PAD = 10;
+
+// String thicknesses (px)
+const STRING_THICK = [1.2, 1.5, 1.8, 2.3, 2.8, 3.3];
+const STRING_COLORS = ['#d4d4c4','#c8c4b0','#bcb89e','#b0aa8a','#a09878','#8c8468'];
+
+// Inlay frets
+const INLAY_SINGLE = [3,5,7,9,15];
+const INLAY_DOUBLE = [12];
+
+// ============================================================
+// STATE
+// ============================================================
+let audioCtx = null;
+let state = {
+  refString: 0,
+  refFret: 0,
+  qCount: 10,
+  scaleKey: 'minorPentatonic',
+  scaleHighlight: false,
+  questions: [],
+  current: 0,
+  correct: 0,
+  streak: 0,
+  maxStreak: 0,
+  history: [],
+  answered: false,
+  selectedString: -1,
+  selectedFret: -1,
+  noteCount: 1,
+  answerQueue: [],   // [{string, fret, midi}]
+};
+
+// ============================================================
+// AUDIO
+// ============================================================
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function playNote(midiNote, duration = 1.2, startDelay = 0) {
+  const ctx = getAudioCtx();
+  const t = ctx.currentTime + startDelay;
+  const freq = midiToFreq(midiNote);
+
+  // Oscillators for guitar-like tone
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const osc3 = ctx.createOscillator();
+
+  osc1.type = 'sawtooth';
+  osc2.type = 'square';
+  osc3.type = 'triangle';
+
+  osc1.frequency.value = freq;
+  osc2.frequency.value = freq * 2.003;
+  osc3.frequency.value = freq * 3.01;
+
+  // Gain envelope
+  const gain1 = ctx.createGain();
+  const gain2 = ctx.createGain();
+  const gain3 = ctx.createGain();
+  const masterGain = ctx.createGain();
+
+  // Filter for guitar body resonance
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = freq * 6;
+  filter.Q.value = 0.8;
+
+  osc1.connect(gain1); gain1.connect(filter);
+  osc2.connect(gain2); gain2.connect(filter);
+  osc3.connect(gain3); gain3.connect(filter);
+  filter.connect(masterGain);
+  masterGain.connect(ctx.destination);
+
+  // Attack-decay-release
+  gain1.gain.setValueAtTime(0, t);
+  gain1.gain.linearRampToValueAtTime(0.4, t + 0.01);
+  gain1.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+  gain2.gain.setValueAtTime(0, t);
+  gain2.gain.linearRampToValueAtTime(0.08, t + 0.01);
+  gain2.gain.exponentialRampToValueAtTime(0.001, t + duration * 0.5);
+
+  gain3.gain.setValueAtTime(0, t);
+  gain3.gain.linearRampToValueAtTime(0.12, t + 0.01);
+  gain3.gain.exponentialRampToValueAtTime(0.001, t + duration * 0.8);
+
+  masterGain.gain.setValueAtTime(0.5, t);
+  masterGain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+  osc1.start(t); osc1.stop(t + duration);
+  osc2.start(t); osc2.stop(t + duration);
+  osc3.start(t); osc3.stop(t + duration);
+
+  return duration;
+}
+
+function midiOfFret(stringIdx, fret) {
+  return OPEN_MIDI[stringIdx] + fret;
+}
+
+function playRefAndQuestion(refMidi, qMidi, cb) {
+  playNote(refMidi, 1.0, 0);
+  setTimeout(() => {
+    playNote(qMidi, 1.5, 0);
+    if (cb) setTimeout(cb, 1600);
+  }, 1100);
+}
+
+// ============================================================
+// FRETBOARD RENDER
+// ============================================================
+function buildFretboard() {
+  const fb = document.getElementById('fretboard');
+  fb.innerHTML = '';
+  fb.style.setProperty('--fret-count', FRET_COUNT);
+
+  const totalW = NUT_W + COL_W * FRET_COUNT + PAD * 2;
+  const totalH = ROW_H * 6 + PAD * 2;
+  fb.style.width = totalW + 'px';
+  fb.style.height = totalH + 'px';
+
+  // Nut
+  const nut = document.createElement('div');
+  nut.className = 'nut-bar';
+  nut.style.left = (NUT_W - 4) + 'px';
+  fb.appendChild(nut);
+
+  // Fret lines + numbers
+  for (let f = 1; f <= FRET_COUNT; f++) {
+    const x = NUT_W + COL_W * f;
+    const fl = document.createElement('div');
+    fl.className = 'fret-line';
+    fl.style.left = x + 'px';
+    fb.appendChild(fl);
+
+    const fn = document.createElement('div');
+    fn.className = 'fret-num';
+    fn.style.left = (NUT_W + COL_W * (f - 1)) + 'px';
+    fn.style.bottom = '2px';
+    fn.textContent = f;
+    fb.appendChild(fn);
+  }
+
+  // Inlays
+  const midY = (s) => PAD + ROW_H * s + ROW_H / 2;
+  const midX = (f) => NUT_W + COL_W * (f - 1) + COL_W / 2;
+
+  INLAY_SINGLE.forEach(f => {
+    if (f > FRET_COUNT) return;
+    const dot = document.createElement('div');
+    dot.className = 'inlay';
+    const cx = midX(f);
+    const cy = midY(2.5);
+    dot.style.left = (cx - 5) + 'px';
+    dot.style.top = (cy - 5) + 'px';
+    fb.appendChild(dot);
+  });
+
+  INLAY_DOUBLE.forEach(f => {
+    if (f > FRET_COUNT) return;
+    [1.5, 3.5].forEach(row => {
+      const dot = document.createElement('div');
+      dot.className = 'inlay';
+      dot.style.left = (midX(f) - 5) + 'px';
+      dot.style.top = (midY(row) - 5) + 'px';
+      fb.appendChild(dot);
+    });
+  });
+
+  // Strings
+  for (let s = 0; s < 6; s++) {
+    const cy = PAD + ROW_H * s + ROW_H / 2;
+    const sl = document.createElement('div');
+    sl.className = 'string-line';
+    sl.style.top = (cy - STRING_THICK[s] / 2) + 'px';
+    sl.style.height = STRING_THICK[s] + 'px';
+    sl.style.background = `linear-gradient(180deg, rgba(255,255,255,0.25) 0%, ${STRING_COLORS[s]} 40%, rgba(0,0,0,0.3) 100%)`;
+    sl.style.boxShadow = `0 1px 3px rgba(0,0,0,0.4)`;
+    fb.appendChild(sl);
+
+    // String label
+    const lbl = document.createElement('div');
+    lbl.className = 'string-label';
+    lbl.style.top = (PAD + ROW_H * s) + 'px';
+    lbl.style.height = ROW_H + 'px';
+    lbl.textContent = STRING_LABELS[s];
+    fb.appendChild(lbl);
+  }
+
+  // Hit zones
+  for (let s = 0; s < 6; s++) {
+    for (let f = 0; f <= FRET_COUNT; f++) {
+      const hz = document.createElement('div');
+      hz.className = 'hit-zone';
+      hz.dataset.string = s;
+      hz.dataset.fret = f;
+      hz.id = `hz-${s}-${f}`;
+
+      const cy = PAD + ROW_H * s + ROW_H / 2;
+      if (f === 0) {
+        hz.style.left = '0px';
+        hz.style.width = NUT_W + 'px';
+      } else {
+        hz.style.left = (NUT_W + COL_W * (f - 1)) + 'px';
+        hz.style.width = COL_W + 'px';
+      }
+      hz.style.top = (PAD + ROW_H * s) + 'px';
+      hz.style.height = ROW_H + 'px';
+
+      const dot = document.createElement('div');
+      dot.className = 'hit-dot';
+      dot.id = `dot-${s}-${f}`;
+      hz.appendChild(dot);
+
+      hz.addEventListener('click', () => onFretClick(s, f));
+      fb.appendChild(hz);
+    }
+  }
+}
+
+function clearMarkers() {
+  document.querySelectorAll('.hit-dot').forEach(d => {
+    d.className = 'hit-dot';
+    d.textContent = '';
+  });
+}
+
+function setMarker(stringIdx, fret, cls, text = '') {
+  const dot = document.getElementById(`dot-${stringIdx}-${fret}`);
+  if (!dot) return;
+  dot.className = 'hit-dot ' + cls;
+  dot.textContent = text;
+  dot.style.color = '#000';
+  dot.style.fontSize = '9px';
+  dot.style.fontWeight = 'bold';
+  dot.style.display = 'flex';
+  dot.style.alignItems = 'center';
+  dot.style.justifyContent = 'center';
+}
+
+// ============================================================
+// GAME LOGIC
+// ============================================================
+function populateFretSelect(defaultFret = 3) {
+  const sel = document.getElementById('ref-fret');
+  sel.innerHTML = '';
+  for (let f = 0; f <= 12; f++) {
+    const opt = document.createElement('option');
+    opt.value = f;
+    opt.textContent = f === 0 ? `0 (開放弦)` : `${f}フレット`;
+    if (f === defaultFret) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+// フレットボード上で特定MIDIノートを鳴らせる全ポジションを列挙
+function findPositions(targetMidi) {
+  const positions = [];
+  for (let s = 0; s < 6; s++) {
+    for (let f = 0; f <= FRET_COUNT; f++) {
+      if (midiOfFret(s, f) === targetMidi) positions.push({ string: s, fret: f });
+    }
+  }
+  return positions;
+}
+
+// 現在のスケール設定でフレットボード上のスケール音ポジションを列挙
+function getScalePositions(refMidi, scaleKey) {
+  const scale = SCALES[scaleKey];
+  const positions = [];
+  // 上行・下行両方向のスケール音（重複排除）
+  const midiSet = new Set();
+  scale.intervals.forEach(semi => {
+    midiSet.add(refMidi + semi);
+    if (semi !== 0 && semi !== 12) midiSet.add(refMidi - semi);
+  });
+  midiSet.forEach(targetMidi => {
+    for (let s = 0; s < 6; s++) {
+      for (let f = 0; f <= FRET_COUNT; f++) {
+        if (midiOfFret(s, f) === targetMidi) {
+          positions.push({ string: s, fret: f, midi: targetMidi });
+        }
+      }
+    }
+  });
+  return positions;
+}
+
+function generateQuestions() {
+  const qs = [];
+  const refMidi = midiOfFret(state.refString, state.refFret);
+  const scale = SCALES[state.scaleKey];
+  const intervals = scale.intervals.filter(i => i !== 0);
+
+  while (qs.length < state.qCount) {
+    // n音をそれぞれランダム選択（同じ音が連続しないよう制御）
+    const notes = [];
+    let lastInterval = -999;
+    let attempts = 0;
+    while (notes.length < state.noteCount && attempts < 200) {
+      attempts++;
+      const candidates = intervals.filter(i => i !== lastInterval);
+      const semitones = candidates[Math.floor(Math.random() * candidates.length)];
+      const direction = (semitones === 12) ? 1 : (Math.random() < 0.5 ? 1 : -1);
+      const targetMidi = refMidi + semitones * direction;
+      const positions = findPositions(targetMidi);
+      if (positions.length === 0) continue;
+      // 同じmidiが既に入っていたらスキップ
+      if (notes.some(n => n.midi === targetMidi)) continue;
+      lastInterval = semitones;
+      notes.push({ midi: targetMidi, interval: semitones, direction });
+    }
+    if (notes.length < state.noteCount) continue; // 生成失敗ならやり直し
+    qs.push({ notes });
+  }
+  return qs;
+}
+
+function startGame() {
+  state.refString = parseInt(document.getElementById('ref-string').value);
+  state.refFret = parseInt(document.getElementById('ref-fret').value);
+  state.qCount = parseInt(document.getElementById('q-count').value);
+  state.scaleKey = document.getElementById('scale-select').value;
+  state.scaleHighlight = false;
+  state.noteCount = parseInt(document.getElementById('note-count').value);
+  state.answerQueue = [];
+  state.questions = generateQuestions();
+  state.current = 0;
+  state.correct = 0;
+  state.streak = 0;
+  state.maxStreak = 0;
+  state.history = [];
+  state.answered = false;
+
+  updateHeader();
+  showPhase('game');
+  buildFretboard();
+  initStreakBar();
+  // Update scale highlight button label
+  document.getElementById('scale-highlight-btn').classList.remove('active');
+  loadQuestion();
+}
+
+// スケール強調モード切替
+function toggleScaleHighlight() {
+  state.scaleHighlight = !state.scaleHighlight;
+  const btn = document.getElementById('scale-highlight-btn');
+  btn.classList.toggle('active', state.scaleHighlight);
+  if (!state.answered) {
+    // キューマーカーを退避
+    const queueSnapshot = state.answerQueue.map(a => ({...a}));
+    clearMarkers();
+    setMarker(state.refString, state.refFret, 'marker-ref', '基');
+    if (state.scaleHighlight) applyScaleHighlight();
+    // キューマーカーを復元
+    queueSnapshot.forEach((a, i) => {
+      const d = document.getElementById(`dot-${a.string}-${a.fret}`);
+      if (d && !d.classList.contains('marker-ref')) {
+        d.classList.remove('marker-scale');
+        d.classList.add('marker-queued');
+        d.textContent = i + 1;
+      }
+    });
+  }
+}
+
+function applyScaleHighlight() {
+  const refMidi = midiOfFret(state.refString, state.refFret);
+  const scalePositions = getScalePositions(refMidi, state.scaleKey);
+  scalePositions.forEach(p => {
+    const dot = document.getElementById(`dot-${p.string}-${p.fret}`);
+    if (!dot) return;
+    // 基準マーカーは上書きしない
+    if (dot.classList.contains('marker-ref')) return;
+    dot.classList.add('marker-scale');
+    dot.style.opacity = '1';
+  });
+}
+
+function loadQuestion() {
+  if (state.current >= state.qCount) {
+    showResult();
+    return;
+  }
+
+  state.answered = false;
+  clearMarkers();
+
+  const q = state.questions[state.current];
+  const refMidi = midiOfFret(state.refString, state.refFret);
+  const refNoteName = NOTE_NAMES[refMidi % 12];
+  const qNoteName = NOTE_NAMES[q.midi % 12];
+
+  // Show progress
+  document.getElementById('q-progress').textContent = `${state.current + 1}/${state.qCount}`;
+  document.getElementById('progress-bar').style.width = `${(state.current / state.qCount) * 100}%`;
+
+  // Note names (question note hidden until answered)
+  document.getElementById('ref-note-name').textContent = `${refNoteName} (${state.refString + 1}弦${state.refFret}f)`;
+  const noteCountLabel = state.noteCount === 1 ? '?' : `?×${state.noteCount}`;
+  document.getElementById('q-note-name').textContent = noteCountLabel;
+  document.getElementById('feedback-msg').className = 'feedback-msg empty';
+  document.getElementById('feedback-msg').textContent = `${state.noteCount}音をフレットボードで選んで決定`;
+  document.getElementById('interval-display').innerHTML = '';
+  document.getElementById('next-btn').style.display = 'none';
+
+  // Reset selection & queue
+  state.selectedString = -1;
+  state.selectedFret = -1;
+  state.answerQueue = [];
+  const nd = document.getElementById('selected-note-display');
+  nd.textContent = '未選択';
+  nd.classList.remove('has-note');
+  document.getElementById('decide-btn').disabled = true;
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').style.display = 'none';
+  renderQueue();
+
+  // Show ref marker
+  setMarker(state.refString, state.refFret, 'marker-ref', '基');
+
+  // Apply scale highlight if toggled on
+  if (state.scaleHighlight) applyScaleHighlight();
+
+  // Play reference then question
+  playQuestion();
+}
+
+function playQuestion() {
+  const q = state.questions[state.current];
+  const refMidi = midiOfFret(state.refString, state.refFret);
+  // 基準音 → n音を順番に再生
+  playNote(refMidi, 1.0, 0);
+  q.notes.forEach((note, i) => {
+    playNote(note.midi, 1.0, 1.1 + i * 1.1);
+  });
+}
+
+function onFretClick(stringIdx, fret) {
+  // 回答済みでも音だけ鳴らして聴き比べできるようにする
+  if (state.answered) {
+    playNote(midiOfFret(stringIdx, fret), 1.2);
+    return;
+  }
+
+  // 前の「仮選択」マーカーだけ消す（キュー済み・基準・スケールは残す）
+  if (state.selectedString >= 0) {
+    const prevDot = document.getElementById(`dot-${state.selectedString}-${state.selectedFret}`);
+    if (prevDot && prevDot.classList.contains('marker-selected')) {
+      prevDot.classList.remove('marker-selected');
+      // キューに入っている位置なら queue マーカーに戻す
+      const qi = state.answerQueue.findIndex(a => a.string === state.selectedString && a.fret === state.selectedFret);
+      if (qi >= 0) {
+        prevDot.classList.add('marker-queued');
+        prevDot.textContent = qi + 1;
+      } else if (state.scaleHighlight) {
+        const refMidi = midiOfFret(state.refString, state.refFret);
+        const scalePos = getScalePositions(refMidi, state.scaleKey);
+        if (scalePos.some(p => p.string === state.selectedString && p.fret === state.selectedFret)) {
+          prevDot.classList.add('marker-scale');
+        }
+      }
+    }
+  }
+
+  // 新しい選択
+  state.selectedString = stringIdx;
+  state.selectedFret = fret;
+
+  // 音を鳴らす
+  const midi = midiOfFret(stringIdx, fret);
+  playNote(midi, 1.2);
+
+  // 選択マーカーをセット（基準は上書きしない）
+  const dot = document.getElementById(`dot-${stringIdx}-${fret}`);
+  if (dot && !dot.classList.contains('marker-ref')) {
+    dot.classList.remove('marker-scale', 'marker-queued');
+    dot.classList.add('marker-selected');
+    dot.textContent = '';
+  }
+
+  // 選択中音名を表示
+  const noteName = NOTE_NAMES[midi % 12];
+  const nd = document.getElementById('selected-note-display');
+  nd.textContent = `${stringIdx + 1}弦 ${fret}f = ${noteName}`;
+  nd.classList.add('has-note');
+
+  // 決定ボタンを有効化
+  document.getElementById('decide-btn').disabled = false;
+}
+
+// 選択音をキューに追加
+function enqueueAnswer() {
+  if (state.answered || state.selectedString < 0) return;
+
+  const stringIdx = state.selectedString;
+  const fret = state.selectedFret;
+  const midi = midiOfFret(stringIdx, fret);
+
+  // 既にキューに同じポジションがある場合は上書きしない（音で確認用途なので何度でもOK）
+  const alreadyQueued = state.answerQueue.some(a => a.string === stringIdx && a.fret === fret);
+  if (!alreadyQueued) {
+    // n音上限チェック
+    if (state.answerQueue.length >= state.noteCount) {
+      // 一番古いものを取り除いてから追加
+      const removed = state.answerQueue.shift();
+      const rd = document.getElementById(`dot-${removed.string}-${removed.fret}`);
+      if (rd) {
+        rd.classList.remove('marker-queued');
+        rd.textContent = '';
+        if (state.scaleHighlight) {
+          const refMidi = midiOfFret(state.refString, state.refFret);
+          const scalePos = getScalePositions(refMidi, state.scaleKey);
+          if (scalePos.some(p => p.string === removed.string && p.fret === removed.fret)) {
+            rd.classList.add('marker-scale');
+          }
+        }
+      }
+      // 残りの番号を振り直す
+      state.answerQueue.forEach((a, i) => {
+        const d = document.getElementById(`dot-${a.string}-${a.fret}`);
+        if (d) d.textContent = i + 1;
+      });
+    }
+    state.answerQueue.push({ string: stringIdx, fret: fret, midi });
+  }
+
+  // 仮選択マーカー → キュー済みマーカーに変更
+  const dot = document.getElementById(`dot-${stringIdx}-${fret}`);
+  if (dot && !dot.classList.contains('marker-ref')) {
+    dot.classList.remove('marker-selected', 'marker-scale');
+    dot.classList.add('marker-queued');
+    dot.textContent = state.answerQueue.findIndex(a => a.string === stringIdx && a.fret === fret) + 1;
+  }
+
+  // 選択リセット
+  state.selectedString = -1;
+  state.selectedFret = -1;
+  const nd = document.getElementById('selected-note-display');
+  nd.textContent = '未選択';
+  nd.classList.remove('has-note');
+  document.getElementById('decide-btn').disabled = true;
+
+  renderQueue();
+
+  // n音揃ったら回答ボタンを表示
+  if (state.answerQueue.length === state.noteCount) {
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn').style.display = 'inline-block';
+  }
+}
+
+// キューバッジをレンダリング
+function renderQueue() {
+  const bar = document.getElementById('answer-queue-bar');
+  bar.innerHTML = '';
+  if (state.answerQueue.length === 0) {
+    const hint = document.createElement('span');
+    hint.className = 'queue-empty-hint';
+    hint.textContent = `フレットを選んで「決定」→ ${state.noteCount}音揃ったら「回答する」`;
+    bar.appendChild(hint);
+    return;
+  }
+  state.answerQueue.forEach((a, i) => {
+    const badge = document.createElement('div');
+    badge.className = 'queue-badge';
+    const noteName = NOTE_NAMES[a.midi % 12];
+    badge.innerHTML = `<span class="q-num">${i+1}</span>${noteName} <span style="font-size:0.68rem;color:var(--muted)">${a.string+1}弦${a.fret}f</span><span class="q-remove" onclick="dequeueAnswer(${i})">✕</span>`;
+    bar.appendChild(badge);
+  });
+
+  // 残り枠
+  const remain = state.noteCount - state.answerQueue.length;
+  for (let i = 0; i < remain; i++) {
+    const badge = document.createElement('div');
+    badge.className = 'queue-badge';
+    badge.style.opacity = '0.35';
+    badge.innerHTML = `<span class="q-num" style="background:var(--border)">?</span>未選択`;
+    bar.appendChild(badge);
+  }
+}
+
+// キューから削除
+function dequeueAnswer(idx) {
+  if (state.answered) return;
+  const removed = state.answerQueue.splice(idx, 1)[0];
+  // マーカーをリセット
+  const rd = document.getElementById(`dot-${removed.string}-${removed.fret}`);
+  if (rd) {
+    rd.classList.remove('marker-queued');
+    rd.textContent = '';
+    if (state.scaleHighlight) {
+      const refMidi = midiOfFret(state.refString, state.refFret);
+      const scalePos = getScalePositions(refMidi, state.scaleKey);
+      if (scalePos.some(p => p.string === removed.string && p.fret === removed.fret)) {
+        rd.classList.add('marker-scale');
+      }
+    }
+  }
+  // 残りの番号を振り直す
+  state.answerQueue.forEach((a, i) => {
+    const d = document.getElementById(`dot-${a.string}-${a.fret}`);
+    if (d) d.textContent = i + 1;
+  });
+  renderQueue();
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').style.display = 'none';
+}
+
+// 一括判定
+function submitAnswers() {
+  if (state.answered || state.answerQueue.length < state.noteCount) return;
+  state.answered = true;
+
+  const q = state.questions[state.current];
+  const qMidis = q.notes.map(n => n.midi);
+  const answerMidis = state.answerQueue.map(a => a.midi);
+
+  // 順不同で全音一致判定
+  const remainQ = [...qMidis];
+  let matchCount = 0;
+  answerMidis.forEach(m => {
+    const idx = remainQ.indexOf(m);
+    if (idx >= 0) { remainQ.splice(idx, 1); matchCount++; }
+  });
+  const win = matchCount === state.noteCount;
+
+  // ボタン類を無効化
+  document.getElementById('decide-btn').disabled = true;
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').style.display = 'none';
+  document.getElementById('selected-note-display').textContent = '';
+  document.getElementById('selected-note-display').classList.remove('has-note');
+
+  // キューマーカーを結果マーカーに変換
+  state.answerQueue.forEach(a => {
+    const isCorrectMidi = qMidis.includes(a.midi);
+    const d = document.getElementById(`dot-${a.string}-${a.fret}`);
+    if (d) {
+      d.classList.remove('marker-queued');
+      d.textContent = '';
+    }
+    setMarker(a.string, a.fret, isCorrectMidi ? 'marker-correct' : 'marker-wrong');
+  });
+
+  // 正解ポジションを表示
+  if (!win) {
+    q.notes.forEach(note => {
+      findPositions(note.midi).forEach(p => {
+        const d = document.getElementById(`dot-${p.string}-${p.fret}`);
+        if (d && !d.classList.contains('marker-correct') && !d.classList.contains('marker-wrong')) {
+          setMarker(p.string, p.fret, 'marker-answer');
+        }
+      });
+    });
+  }
+
+  // 出題音を公開
+  const revealed = q.notes.map(n => {
+    const name = NOTE_NAMES[n.midi % 12];
+    const dir = n.direction >= 0 ? '↑' : '↓';
+    return `${dir}${n.interval}半音=${name}`;
+  }).join(' / ');
+  document.getElementById('q-note-name').textContent = revealed;
+
+  // フィードバック & interval hint
+  if (win) {
+    state.correct++;
+    state.streak++;
+    state.maxStreak = Math.max(state.maxStreak, state.streak);
+    showFeedback(state.noteCount > 1 ? `全${state.noteCount}音正解！🎸` : '正解！🎸', 'correct');
+    updateStreakDot(state.current, true);
+    celebrate();
+  } else {
+    state.streak = 0;
+    showFeedback(`${matchCount}/${state.noteCount}音正解`, 'wrong');
+    updateStreakDot(state.current, false);
+  }
+
+  const refMidi = midiOfFret(state.refString, state.refFret);
+  const hintParts = q.notes.map(n => {
+    const semi = Math.abs(n.midi - refMidi);
+    const name = INTERVAL_NAMES[semi % 12] || '';
+    const oct = Math.floor(semi / 12);
+    const dir = n.midi >= refMidi ? '↑' : '↓';
+    return `${dir}${semi}半音(${name}${oct > 0 ? '+' + oct + 'oct' : ''})`;
+  });
+  document.getElementById('interval-display').innerHTML =
+    hintParts.map(h => `<span class="interval-hint">${h}</span>`).join('');
+
+  state.history.push(win);
+  state.current++;
+  updateHeader();
+
+  setTimeout(() => {
+    document.getElementById('next-btn').style.display = 'inline-block';
+    if (win) state._autoTimer = setTimeout(nextQuestion, 2500);
+  }, 300);
+}
+
+// ── お祝いエフェクト ──
+function celebrate() {
+  const container = document.getElementById('celebration');
+  container.innerHTML = '';
+
+  // テキスト
+  const TEXTS = ['正解！！🎉', 'ナイス！🔥', 'いい耳してる！', 'PERFECT！✨', 'やるじゃん！🎸'];
+  const t = document.createElement('div');
+  t.className = 'celeb-text';
+  t.textContent = TEXTS[Math.floor(Math.random() * TEXTS.length)];
+  container.appendChild(t);
+
+  // コンフェッティ
+  const COLORS = ['#ffd700','#ff6b35','#39ff14','#ff3366','#00cfff','#ff69b4','#a855f7'];
+  const count = 80;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    p.style.background = color;
+    p.style.left = (Math.random() * 100) + 'vw';
+    p.style.top = '-10px';
+    p.style.width = (6 + Math.random() * 10) + 'px';
+    p.style.height = (6 + Math.random() * 10) + 'px';
+    p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    const dur = 0.8 + Math.random() * 1.6;
+    const delay = Math.random() * 0.5;
+    p.style.animationDuration = dur + 's';
+    p.style.animationDelay = delay + 's';
+    container.appendChild(p);
+  }
+
+  // 画面フラッシュ
+  const flash = document.createElement('div');
+  flash.style.cssText = 'position:fixed;inset:0;background:rgba(255,255,255,0.12);pointer-events:none;animation:celeb-pop 0.3s ease forwards;z-index:9998;';
+  container.appendChild(flash);
+
+  setTimeout(() => { container.innerHTML = ''; }, 2500);
+}
+
+function nextQuestion() {
+  clearTimeout(state._autoTimer);
+  loadQuestion();
+}
+
+function skipQuestion() {
+  if (state.answered) { nextQuestion(); return; }
+  state.answered = true;
+  document.getElementById('decide-btn').disabled = true;
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').style.display = 'none';
+  const nd = document.getElementById('selected-note-display');
+  nd.textContent = ''; nd.classList.remove('has-note');
+  // 選択・キューマーカーをリセット
+  if (state.selectedString >= 0) {
+    const d = document.getElementById(`dot-${state.selectedString}-${state.selectedFret}`);
+    if (d) d.classList.remove('marker-selected');
+  }
+  state.answerQueue.forEach(a => {
+    const d = document.getElementById(`dot-${a.string}-${a.fret}`);
+    if (d) { d.classList.remove('marker-queued'); d.textContent = ''; }
+  });
+  const q = state.questions[state.current];
+  q.notes.forEach(note => {
+    findPositions(note.midi).forEach(p => setMarker(p.string, p.fret, 'marker-answer'));
+  });
+  const revealed = q.notes.map(n => {
+    const name = NOTE_NAMES[n.midi % 12];
+    const dir = n.direction >= 0 ? '↑' : '↓';
+    return `${dir}${n.interval}半音=${name}`;
+  }).join(' / ');
+  document.getElementById('q-note-name').textContent = revealed;
+  document.getElementById('answer-queue-bar').innerHTML = '';
+  showFeedback('スキップ', 'wrong');
+  updateStreakDot(state.current, false);
+  state.history.push(false);
+  state.streak = 0;
+  state.current++;
+  updateHeader();
+  setTimeout(() => {
+    document.getElementById('next-btn').style.display = 'inline-block';
+  }, 300);
+}
+
+function showFeedback(msg, cls) {
+  const el = document.getElementById('feedback-msg');
+  el.className = 'feedback-msg ' + cls;
+  el.textContent = msg;
+}
+
+function updateHeader() {
+  document.getElementById('hdr-correct').textContent = state.correct;
+  document.getElementById('hdr-total').textContent = state.qCount;
+  document.getElementById('hdr-streak').textContent = state.streak;
+}
+
+function initStreakBar() {
+  const bar = document.getElementById('streak-bar');
+  bar.innerHTML = '';
+  for (let i = 0; i < state.qCount; i++) {
+    const d = document.createElement('div');
+    d.className = 'streak-dot';
+    d.id = `sdot-${i}`;
+    bar.appendChild(d);
+  }
+}
+
+function updateStreakDot(idx, hit) {
+  const d = document.getElementById(`sdot-${idx}`);
+  if (d) d.className = 'streak-dot ' + (hit ? 'hit' : 'miss');
+}
+
+function showResult() {
+  const pct = Math.round(state.correct / state.qCount * 100);
+  document.getElementById('result-score').textContent = `${state.correct}/${state.qCount}`;
+  let comment = '';
+  if (pct === 100) comment = '🏆 パーフェクト！相対音感マスター！';
+  else if (pct >= 80) comment = '🎸 素晴らしい！耳が育っています！';
+  else if (pct >= 60) comment = '👂 いい調子！続けて練習しよう！';
+  else if (pct >= 40) comment = '🎵 まだまだこれから！繰り返し練習！';
+  else comment = '📻 ゆっくり丁寧に音を聴いてみよう！';
+
+  document.getElementById('result-details').innerHTML =
+    `${comment}<br><br>正答率 ${pct}% ／ 最大連続正解 ${state.maxStreak}問`;
+  showPhase('result');
+}
+
+function backToMenu() {
+  clearTimeout(state._autoTimer);
+  showPhase('select');
+}
+
+function showPhase(name) {
+  document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+  document.getElementById(`phase-${name}`).classList.add('active');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(function init() {
+  populateFretSelect();
+
+  // Sync sliders
+  const qCount = document.getElementById('q-count');
+  const qCountVal = document.getElementById('q-count-val');
+  qCount.addEventListener('input', () => qCountVal.textContent = qCount.value);
+
+  // Note count slider
+  const noteCount = document.getElementById('note-count');
+  const noteCountVal = document.getElementById('note-count-val');
+  noteCount.addEventListener('input', () => noteCountVal.textContent = noteCount.value + '音');
+
+  // Scale preview
+  function updateScalePreview() {
+    const key = document.getElementById('scale-select').value;
+    const scale = SCALES[key];
+    const preview = document.getElementById('scale-intervals-preview');
+    const semis = scale.intervals.filter(i => i < 12);
+    const names = semis.map(i => INTERVAL_NAMES[i]).join(' / ');
+    preview.textContent = `構成音: ${names}`;
+  }
+  document.getElementById('scale-select').addEventListener('change', updateScalePreview);
+  updateScalePreview();
+
+  // Resume AudioContext on first interaction
+  document.addEventListener('click', () => {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }, { once: true });
+})();
+</script>
+<div id="celebration"></div>
+</body>
+</html>
